@@ -69,7 +69,7 @@ extension NextcloudContainerManager {
 
         // 3. Launch the push daemon inside the container without waiting for it to exit, pointing it at the Nextcloud config and the in-container Nextcloud URL.
         let binaryPath = try await notifyPushBinaryPath()
-        try await runExec([binaryPath, "/var/www/html/config/config.php", "--port", "\(pushPort)"], environment: ["NEXTCLOUD_URL=http://localhost"], waitsForExit: false, inContainer: container.id)
+        try await runExec([binaryPath, "/var/www/html/config/config.php", "--port", "\(pushPort)"], environment: ["NEXTCLOUD_URL=http://localhost", "REDIS_URL=redis://\(redisAlias):6379"], waitsForExit: false, inContainer: container.id)
 
         // 4. Wait for the daemon to start listening before registering it.
         try await waitUntilPushReady(port: pushPort)
@@ -80,7 +80,7 @@ extension NextcloudContainerManager {
 
         while true {
             do {
-                try await runOCC(["notify_push:setup", "http://localhost:\(pushPort)"], inContainer: container.id)
+                try await runOCC(["notify_push:setup", "http://\(hostBindAddress):\(pushPort)"], inContainer: container.id)
 
                 return
             } catch let error as NextcloudContainerManagerError {
