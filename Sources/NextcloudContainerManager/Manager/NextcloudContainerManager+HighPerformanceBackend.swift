@@ -80,7 +80,7 @@ extension NextcloudContainerManager {
 
         while true {
             do {
-                try await runOCC(["notify_push:setup", "http://localhost:\(pushPort)"], inContainer: container.id)
+                try await runOCC(["notify_push:setup", "http://\(hostBindAddress):\(pushPort)"], inContainer: container.id)
 
                 return
             } catch let error as NextcloudContainerManagerError {
